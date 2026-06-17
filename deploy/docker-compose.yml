@@ -1,0 +1,48 @@
+# Stack complète pour reproduire le TP localement et obtenir les captures d'écran.
+# Lancement :  docker compose -f deploy/docker-compose.yml up -d
+#   - Jenkins    : http://localhost:8080   (mot de passe initial via 'docker logs jenkins')
+#   - SonarQube  : http://localhost:9000   (admin / admin au premier login)
+#
+# Les deux services partagent le réseau 'ci' : depuis le pipeline Jenkins,
+# SonarQube est joignable via http://sonarqube:9000 (cf. SONAR_HOST_URL du Jenkinsfile).
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins
+    user: root                       # permet d'utiliser le socket Docker de l'hôte
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock   # build d'images depuis le pipeline
+    networks:
+      - ci
+    restart: unless-stopped
+
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      # Désactive le check ElasticSearch bootstrap pour un usage local simple
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_logs:/opt/sonarqube/logs
+      - sonar_extensions:/opt/sonarqube/extensions
+    networks:
+      - ci
+    restart: unless-stopped
+
+networks:
+  ci:
+    driver: bridge
+
+volumes:
+  jenkins_home:
+  sonar_data:
+  sonar_logs:
+  sonar_extensions:

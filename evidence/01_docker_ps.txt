@@ -1,0 +1,17 @@
+$ docker ps
+CONTAINER ID   IMAGE                           COMMAND                  CREATED          STATUS          PORTS     NAMES
+52f676a3fcee   epsi/bad-practices-app:latest   "/opt/jre/bin/java -…"   42 seconds ago   Up 41 seconds             epsi-auth
+
+$ docker images epsi/bad-practices-app
+IMAGE                           ID             DISK USAGE   CONTENT SIZE   EXTRA
+epsi/bad-practices-app:latest   e2f8c028974f       80.4MB         28.8MB   U    
+
+$ docker logs epsi-auth (extrait)
+Jun 17, 2026 5:27:51 PM com.epsi.tp.Main main
+INFO: D?marrage de l'application...
+Jun 17, 2026 5:27:51 PM com.epsi.tp.UserService login
+INFO: Tentative de connexion de l'utilisateur : admin
+Jun 17, 2026 5:27:51 PM com.epsi.tp.UserService login
+WARNING: Identifiants invalides.
+[container] Service d'authentification actif - en attente...
+Jun 17, 2026 5:27:51 PM com.epsi.tp.UserService getUserDetails
